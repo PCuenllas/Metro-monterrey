@@ -11,7 +11,7 @@ G.add_nodes_from([#LINEA 1
                   'MITRAS', 'SÍMON BOLÍVAR','HOSPITAL', 'EDISON','CENTRAL', 'CUAUHTÉMOC','DEL GOLFO', 'FÉLIX U.GOMEZ',
                   'PARQUE FUNDIDORA', 'Y GRIEGA','LERDO DE TEJEDA', 'EXPOSICIÓN',
                   #LINEA 2
-                  'SENDERO', 'SANTIAGO TAPIA','SAN NICOLAS', 'ANÁHUAC','NIÑOS HÉROES', 'REGINA','GRAL. ANAYA',
+                  'SENDERO', 'SANTIAGO TAPIA','SAN NICOLAS', 'ANÁHUAC', 'UNIVERSIDAD', 'NIÑOS HÉROES', 'REGINA','GRAL. ANAYA',
                    'ALAMEDA', 'FUNDADORES','PADRE MIER', 'GRAL. I. ZARAGOZA',
                     
                   #LINEA3

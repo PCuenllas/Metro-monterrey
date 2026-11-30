@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+
+<html lang ="es">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width-device-width", initial-scale="1.2">
+
+    <title >Metro Monterrey</title>
+
+    <!--IMPORTA LA BIBLIOTECA LEAFTLET PARA CREAR EL MAPA INTERACTIVO-->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+     <script source="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <link rel="stylesheet" href="{{url_for('static', filename='css/estilo.css')}}">
+
+
+</head>
+
+<body>
+
+    <header class="cabecera">
+
+        <img source="{{url_for('static', filename='img/logo.png')}}" alt="Monterrey" class="logo">
+        <div>
+        
+            <h1>Metro Monterrey - Rutas</h1>
+            <p>Algoritmo A* L1,L2,L3 </p>
+        </div>
+
+    </header>
+
+    <main class="layout">
+
+        <aside class="panel">
+
+            <h2>Viaje</h2>
+
+            <form id="form-ruta" onsubmit="return false;">
+
+                <label for="origen">Origen</label>
+                <select id="origen" required>
+
+                    <option value="">Selecciona estacion origen</option>
+
+                </select>
+
+                <label for="destino">Destino</label>
+                <select id="destino" required>
+
+                    <option value="">Seleccion estacion destino</option>
+
+
+
+                </select>
+
+
+                <!--TODO ESTO DE FIELDSET ES PARA SELECCIONAR ESTACION DE ORIGEN Y DESTINO-->
+                <fieldset class="opciones">
+
+                    <legend> Preferencias </legend>
+
+                    <label> 
+
+                        <input type="checkbox" id ="opt-accesible">
+
+
+ 
+ 
+                    </label>
+ 
+                    <label>
+
+                        <input type="checkbox" id="opt-menosescalas">
+                        Menos Escalas
+                    </label>
+
+                    <label for="opt-hora">Tiempo del viaje</label>
+                    
+                    <input type="time" id="opt-hora">
+
+                </fieldset>
+
+
+                <button type="button" id="btn-calcular" class="boton-principal">
+                    Calcular ruta
+                </button>
+            </form>
+        
+            <!--MUESTRA EL RESLTADO DE LA RUTA ELEGIDA-->
+            <section id="resultado" class="resultado"    hidden>
+
+                <h2>Ruta Calculada</h2>
+                <div id="resumen" class="resumen"></div>
+
+                <ol id="pasos" class="pasos"></ol>
+
+            </section>
+        
+            <section id="error" class="error" hidde></section>
+        </aside>
+
+        
+        <div id="mapa"></div>
+    
+    </main>
+
+    <!-- BUSCA EN mapa.js para que se ejecute el script mapa.js-->>
+    <script src="{{url_for('static', filename='js/mapa.js')}}"></script>
+
+</body>
+
+</html>

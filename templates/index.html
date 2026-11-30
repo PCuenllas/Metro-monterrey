@@ -1,34 +1,28 @@
 <!DOCTYPE html>
-
-<html lang ="es">
+<html lang="es">
 
 <head>
-
     <meta charset="utf-8">
-    <meta name="viewport" content="width-device-width", initial-scale="1.2">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title >Metro Monterrey</title>
+    <title>Metro Monterrey</title>
 
-    <!--IMPORTA LA BIBLIOTECA LEAFTLET PARA CREAR EL MAPA INTERACTIVO-->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-     <script source="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!--BUSCA EN static css/estilos.css Y LO USA PARA EL ESTILO VISUAL -->
-    <link rel="stylesheet" href="{{url_for('static', filename='css/estilo.css')}}">
+    <!--IMPORTA LA BIBLIOTECA LEAFLET PARA CREAR EL MAPA INTERACTIVO-->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-
+    <!--BUSCA EN static/css/estilos.css Y LO USA PARA EL ESTILO VISUAL-->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
 </head>
 
 <body>
 
     <header class="cabecera">
-
-        <img source="{{url_for('static', filename='img/logo.png')}}" alt="Monterrey" class="logo">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Metrorrey" class="logo">
         <div>
-        
             <h1>Metro Monterrey - Rutas</h1>
-            <p>Algoritmo A* L1,L2,L3 </p>
+            <p>Algoritmo A* L1, L2, L3</p>
         </div>
-
     </header>
 
     <main class="layout">
@@ -39,75 +33,56 @@
 
             <form id="form-ruta" onsubmit="return false;">
 
+                <!--SELECCION DE LA ESTACION DE ORIGEN Y DESTINO-->
                 <label for="origen">Origen</label>
                 <select id="origen" required>
-
-                    <option value="">Selecciona estacion origen</option>
-
+                    <option value="">Selecciona estación de origen</option>
                 </select>
 
                 <label for="destino">Destino</label>
                 <select id="destino" required>
-
-                    <option value="">Seleccion estacion destino</option>
-
-
-
+                    <option value="">Selecciona estación de destino</option>
                 </select>
 
-
-                <!--TODO ESTO DE FIELDSET ES PARA SELECCIONAR ESTACION DE ORIGEN Y DESTINO-->
+                <!--PREFERENCIAS QUE INFLUYEN EN EL CALCULO DE LA RUTA-->
                 <fieldset class="opciones">
+                    <legend>Preferencias</legend>
 
-                    <legend> Preferencias </legend>
-
-                    <label> 
-
-                        <input type="checkbox" id ="opt-accesible">
-
-
- 
- 
-                    </label>
- 
                     <label>
-
-                        <input type="checkbox" id="opt-menosescalas">
-                        Menos Escalas
+                        <input type="checkbox" id="opt-accesible">
+                        Accesible (sin escaleras)
                     </label>
 
-                    <label for="opt-hora">Tiempo del viaje</label>
-                    
+                    <label>
+                        <input type="checkbox" id="opt-menosescalas">
+                        Menos transbordos
+                    </label>
+
+                    <label for="opt-hora">Hora del viaje</label>
                     <input type="time" id="opt-hora">
-
                 </fieldset>
-
 
                 <button type="button" id="btn-calcular" class="boton-principal">
                     Calcular ruta
                 </button>
             </form>
-        
-            <!--MUESTRA EL RESLTADO DE LA RUTA ELEGIDA-->
-            <section id="resultado" class="resultado"    hidden>
 
-                <h2>Ruta Calculada</h2>
+            <!--MUESTRA EL RESULTADO DE LA RUTA ELEGIDA-->
+            <section id="resultado" class="resultado" hidden>
+                <h2>Ruta calculada</h2>
                 <div id="resumen" class="resumen"></div>
-
                 <ol id="pasos" class="pasos"></ol>
-
             </section>
-        
-            <section id="error" class="error" hidde></section>
+
+            <section id="error" class="error" hidden></section>
         </aside>
 
-        
         <div id="mapa"></div>
-    
+
     </main>
 
-    <!-- BUSCA EN mapa.js para que se ejecute el script mapa.js-->>
-    <script src="{{url_for('static', filename='js/mapa.js')}}"></script>
+    <!--CARGA static/js/mapa.js, QUE DIBUJA EL MAPA Y PIDE LA RUTA-->
+    <script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
 
 </body>
 

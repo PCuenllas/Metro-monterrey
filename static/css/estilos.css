@@ -28,13 +28,13 @@ html, body {
   height: calc(100vh - 64px);
 }
 
-panel {
+.panel {
   padding: 20px;
   overflow-y: auto;
   border-right: 1px solid #dddddd;
 }
 
-mapa {
+#mapa {
   height: 100%;
 }
 /* ---------- FORMULARIO ---------- */
@@ -83,3 +83,22 @@ mapa {
 }
 
 
+
+/* ---------- BOTÓN "QUITAR RUTA" (control del mapa, abajo a la derecha) ---------- */
+.boton-quitar-ruta {
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: white;
+    background: #d92d20;
+    border: 0;
+    border-radius: 6px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+}
+.boton-quitar-ruta:hover {
+    background: #b42318;
+}
+.boton-quitar-ruta[hidden] {
+    display: none;
+}

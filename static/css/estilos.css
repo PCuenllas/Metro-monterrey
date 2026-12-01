@@ -1,0 +1,85 @@
+*{
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: Arial, sans-serif;
+}
+
+.cabecera {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  background: #1f2328;
+  color: white;
+}
+
+.cabecera .logo { width: 40px; height: 40px; }
+.cabecera h1    { margin: 0; font-size: 1.2rem; }
+.cabecera p     { margin: 0; font-size: 0.8rem; color: #cccccc; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  height: calc(100vh - 64px);
+}
+
+panel {
+  padding: 20px;
+  overflow-y: auto;
+  border-right: 1px solid #dddddd;
+}
+
+mapa {
+  height: 100%;
+}
+/* ---------- FORMULARIO ---------- */
+#form-ruta label {
+    display: block;           /* cada etiqueta en su propia línea */
+    margin: 10px 0 4px;
+    font-weight: bold;
+}
+#form-ruta select,
+#form-ruta input[type="time"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+}
+.opciones {
+    margin: 14px 0;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+}
+.opciones label {
+    font-weight: normal !important;   /* las casillas sin negrita */
+}
+.boton-principal {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    color: white;
+    background: #1c5fd6;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;                  /* manita al pasar el ratón */
+}
+
+/* ---------- RESULTADO Y ERRORES ---------- */
+.resultado {
+    margin-top: 20px;
+    border-top: 1px solid #dddddd;
+}
+.error {
+    margin-top: 16px;
+    padding: 10px;
+    color: #b42318;
+    background: #fef3f2;
+    border-radius: 6px;
+}
+
+

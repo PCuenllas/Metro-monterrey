@@ -6,16 +6,31 @@ from core.heuristica import Heuristica
 
 from core.astar import astar
 
+import json
+from pathlib import Path
+
 app = Flask(__name__)
 
-G = grafo("data/estaciones.json")
+# Ruta del JSON, calculada desde la carpeta donde está app.py
+RUTA_JSON = Path(__file__).parent / "data" / "estaciones.json"
+
+# Se lee una sola vez, al arrancar el servidor
+with open(RUTA_JSON, encoding="utf-8") as f:
+    DATOS = json.load(f)
+
+# /datos devuelve el JSON entero: lo usa mapa.js para dibujar el mapa
+@app.route("/datos")
+def datos():
+    return jsonify(DATOS)
+
+G = Grafo("data/estaciones.json")
 
 @app.route("/")
 
 def index():
     return render_template("index.html")
 
-@app.route("estaciones")
+@app.route("/estaciones")
 
 def estaciones():
     return jsonify(G.listar_estaciones)
@@ -53,4 +68,4 @@ def ruta():
     return jsonify(resultado)
 
 if __name__ == "__main__":
-    app.run(debug="True")
+    app.run(debug=True)

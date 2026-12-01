@@ -43,7 +43,8 @@ def ruta():
 
     if not origen or not destino:
         return jsonify({"error":" Selecciona origen/destino"}), 400
-    if origen not in G.nodos or destino not in G.nodos:
+    # origen y destino son NOMBRES de estación ("Cuauhtémoc"), no ids de nodo
+    if origen not in G.estaciones or destino not in G.estaciones:
         return jsonify({"error":" No existe origen/destino"}), 404
     if origen==destino:
         return jsonify({"error":" Elige diferente origen/destino"}), 400

@@ -8,7 +8,7 @@ metrorrey/
 │   └── estaciones.json     # nombre, línea(s), lat/lon, conexiones con tiempo/distancia
 ├── core/
 │   ├── grafo.py            # carga el JSON y construye el grafo
-│   ├── heuristica.py       # h(n): haversine / velocidad máx. del tren
+│   ├── heuristica.py       # h(n): pytagoras / velocidad máx. del tren
 │   └── astar.py            # A* implementado a mano (abierta/cerrada, g, h, f)
 ├── app.py                  # Flask: endpoint /ruta?origen=X&destino=Y
 ├── static/

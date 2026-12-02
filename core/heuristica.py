@@ -1,58 +1,78 @@
-"""h(n): tiempo mínimo posible desde n hasta la meta, en segundos.
+import math
 
-h(n) = distancia en línea recta (haversine) hasta la meta más cercana / v
+R=6371000
+cosMty = math.cos(math.radians(25.68))
 
-v es la mayor velocidad "en línea recta" de todos los tramos:
-    v = max(recta(a, b) / tiempo_s(a, b))
-Así, para cada tramo, recta(a, b) / v <= tiempo_s(a, b), que junto con la
-desigualdad triangular de la distancia recta hace a h CONSISTENTE (y por
-tanto ADMISIBLE): h(n) <= c(n, m) + h(m)  y  h(n) <= h*(n).
-"""
-
-from math import radians, sin, cos, asin, sqrt
-
-R_TIERRA_M = 6_371_000
-
-
-def haversine(lat1, lon1, lat2, lon2):
-    """Distancia en línea recta, en metros, entre dos puntos geográficos."""
-    lat1, lon1, lat2, lon2 = map(radians, (lat1, lon1, lat2, lon2))
-    a = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
-    return 2 * R_TIERRA_M * asin(sqrt(a))
+#pytagoras para calcular las distancais entre estaciones a partir de lat y lon
+def distancia(lat1,lon1, lat2, lon2):
+    dlat = lat2-lat1 
+    dlon = lon2 - lon1
+    y = math.radians(dlat)*R
+    x = math.radians(dlon) * R*cosMty
+    d = math.sqrt(x*x+y*y) 
+    return d
 
 
 def tiene_coordenadas(est):
-    return est.get("lat") is not None and est.get("lon") is not None
+    if est.get("lat")==None:
+        return False
+    elif est.get("lon") == None :
+        return False
+    else:
+        return True
 
-
-def recta(grafo, a, b):
-    ea, eb = grafo.nodos[a], grafo.nodos[b]
-    return haversine(ea["lat"], ea["lon"], eb["lat"], eb["lon"])
+def recta(grafo,a, b):
+    e1=grafo.nodos[a]
+    e2 = grafo.nodos[b]
+    resultado = distancia(e1["lat"],e1["lon"], e2["lat"], e2["lon"])
+    return(resultado)
 
 
 def velocidad_maxima(grafo):
-    """Mayor recta/tiempo de todos los tramos con coordenadas (m/s)."""
-    v = 0.0
-    for nodo, aristas in grafo.adyacencia.items():
-        for vecino, tipo, datos in aristas:
-            if tipo != "tramo":
-                continue
-            if not (tiene_coordenadas(grafo.nodos[nodo]) and tiene_coordenadas(grafo.nodos[vecino])):
-                continue
-            v = max(v, recta(grafo, nodo, vecino) / datos["tiempo_s"])
-    return v
+    vmax=0.0
+    for origen in grafo.adyacencia :
+        for arista in grafo.adyacencia[origen]:
+            destino = arista[0]
+            tipo=arista[1]
+            datos = arista[2]
+            if tipo == "tramo":
+                ok1 = tiene_coordenadas(grafo.nodos[origen])
+                ok2 = tiene_coordenadas(grafo.nodos[destino])
+                if ok1==True and ok2 == True:
+                   dist = recta(grafo, origen,destino)
+                   t = datos["tiempo_s"]
+                   vel = dist/t
+                   if vel>vmax :
+                       vmax = vel
+
+    return vmax
+
 
 
 class Heuristica:
     def __init__(self, grafo, metas):
-        self.grafo = grafo
-        self.metas = [m for m in metas if tiene_coordenadas(grafo.nodos[m])]
-        self.v = velocidad_maxima(grafo)  # m/s
+        self.grafo=grafo
+        self.metas = []
+        for m in metas:
+            if tiene_coordenadas(grafo.nodos[m])==True:
+                self.metas.append(m)
+        self.v = velocidad_maxima(grafo)
 
-    def __call__(self, nodo):
-        est = self.grafo.nodos[nodo]
-        # Sin coordenadas no se puede estimar: h = 0 es siempre admisible.
-        # PROVISIONAL hasta que estén las coordenadas de la L1.
-        if not self.metas or not tiene_coordenadas(est) or self.v == 0:
+    def __call__(self,nodo):
+        if len(self.metas)==0:
             return 0.0
-        return min(recta(self.grafo, nodo, m) for m in self.metas) / self.v
+        if tiene_coordenadas(self.grafo.nodos[nodo]) == False :
+            return 0.0
+        if self.v == 0:
+          return 0.0
+
+        minimo = -1
+        for m in self.metas :
+            d = recta(self.grafo,nodo, m)
+            if minimo==-1:
+                minimo = d
+            elif d < minimo:
+                minimo=d
+
+        h = minimo/self.v
+        return h

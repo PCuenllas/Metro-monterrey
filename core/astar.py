@@ -3,10 +3,10 @@
 import heapq
 from itertools import count
 
-# horas punta (P4 tiene que confirmarlas)
+#horas punta (estimacion)
 HORAS_PUNTA = [("07:00", "09:30"), ("18:00", "20:30")]
 
-# segundos de más por cada transbordo si el usuario quiere menos transbordos
+#segundos de más por cada transbordo si el usuario quiere menos transbordos
 CASTIGO_TRANSBORDO = 600
 
 
@@ -34,7 +34,7 @@ def cuanto_cuesta(grafo, tipo ,info , opciones):
             tiempo = tiempo * extras["multiplicador_hora_punta_tramo"]
         return tiempo
 
-    # si no es tramo, es un transbordo
+    #si no es tramo, es un transbordo
     tiempo = info["tiempo_base_s"] + extras["penalizacion_transbordo_s"]
     if info.get("escaleras_largas"):
         tiempo = tiempo +  extras["penalizacion_escaleras_largas_s"]
@@ -48,7 +48,7 @@ def cuanto_cuesta(grafo, tipo ,info , opciones):
 
 
 def sacar_camino(de_donde_viene, estacion):
-    # vamos hacia atrás desde la meta hasta el inicio y luego le damos la vuelta
+    #vamos hacia atrás desde la meta hasta el inicio y luego le damos la vuelta
     camino  =  [estacion]
     while de_donde_viene[estacion] is not None:
         estacion = de_donde_viene[estacion]
@@ -71,26 +71,26 @@ def astar(grafo, inicio, meta, heuristica, opciones=None):
         return None
 
     h = heuristica(grafo, llegadas)
-    contador = count()  # para que no compare estaciones si dos f son iguales
+    contador = count()  #para que no compare estaciones si dos f son iguales
 
-    g = {}               # lo que llevamos gastado hasta cada estación
+    g = {}               #lo que llevamos gastado hasta cada estación
     de_donde_viene= {}
-    pendientes = []      # lista abierta: (f, contador, estacion)
+    pendientes = []      #lista abierta: (f, contador, estacion)
     for estacion in salidas:
         g[estacion] = 0.0
         de_donde_viene[estacion] = None
         heapq.heappush(pendientes, (h(estacion), next(contador), estacion))
 
-    visitadas =set()    # lista cerrada
+    visitadas =set()    #lista cerrada
     vistas = 0
 
     while pendientes:
         f, _, actual = heapq.heappop(pendientes)
         if actual in visitadas:
-            # ya la habíamos sacado antes con un coste mejor
+            #ya la habíamos sacado antes con un coste mejor
             continue
 
-        # se mira si es la meta al sacarla, no al meterla
+        #se mira si es la meta al sacarla, no al meterla
         if actual in llegadas:
             camino =sacar_camino(de_donde_viene , actual)
             return montar_respuesta(grafo, camino,  g[actual] ,vistas)

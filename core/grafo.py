@@ -1,13 +1,10 @@
-
 import json
 from pathlib import Path
 
 
 RUTA_DATOS=Path(__file__).resolve().parent.parent / "data" / "estaciones.json"
 
-
 class Grafo:
-
     def __init__(self, ruta=RUTA_DATOS):
         with open(ruta, encoding="utf-8") as archivo:
             datos=json.load(archivo)
@@ -19,8 +16,6 @@ class Grafo:
             identificador=estacion["id"]
             self.nodos[identificador]=estacion
         self.estaciones={}
-
-
         
         for estacion in datos["estaciones"]:
             nombre=estacion["nombre"]
@@ -29,21 +24,15 @@ class Grafo:
                 self.estaciones[nombre]=[]
 
             self.estaciones[nombre].append(estacion["id"])
-
-
         
         self.adyacencia={}
-
 
         for tramo in datos["tramos"]:
             origen=tramo["origen"]
             destino=tramo["destino"]
 
-
             if origen not in self.adyacencia:
                 self.adyacencia[origen]=[]
-
-
             
             if destino not in self.adyacencia:
                 self.adyacencia[destino]=[]

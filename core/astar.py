@@ -1,121 +1,131 @@
-"""Algoritmo A* sobre el grafo del metro. Coste g(n) en segundos."""
+"""A* para buscar el camino más rápido en el metro. El coste va en segundos."""
 
 import heapq
 from itertools import count
 
-# Franjas de hora punta (PENDIENTE de confirmar por P4 y citar fuente)
+# horas punta (P4 tiene que confirmarlas)
 HORAS_PUNTA = [("07:00", "09:30"), ("18:00", "20:30")]
 
-# Penalización extra por transbordo con la opción "menos transbordos" (s)
-PENALIZACION_MENOS_ESCALAS_S = 600
+# segundos de más por cada transbordo si el usuario quiere menos transbordos
+CASTIGO_TRANSBORDO = 600
 
 
 def es_hora_punta(hora):
     if not hora:
-        return False
-    return any(ini <= hora <= fin for ini, fin in HORAS_PUNTA)
+        return  False
+    for empieza, acaba in HORAS_PUNTA:
+        if  empieza <= hora <= acaba:
+            return True
+    return False
 
 
-def coste(grafo, tipo, datos, opciones):
-    """c(n, m): coste de recorrer una arista, en segundos.
+def cuanto_cuesta(grafo, tipo ,info , opciones):
+    """Lo que se tarda en pasar de una estación a la de al lado (o en hacer un transbordo).
 
-    Todos los factores son >= 1 o sumas positivas: solo pueden AUMENTAR el
-    coste base, así que la heurística (calculada con los tiempos base) sigue
-    siendo admisible y consistente.
+    Solo se suman cosas o se multiplica por números mayores que 1, así que el
+    coste nunca baja del tiempo normal y la heurística sigue valiendo.
     """
-    f = grafo.factores
-    punta = es_hora_punta(opciones.get("hora"))
+    extras = grafo.factores
+    punta = es_hora_punta( opciones.get("hora") )
 
-    if tipo == "tramo":
-        c = datos["tiempo_s"]
+    if tipo ==  "tramo":
+        tiempo = info["tiempo_s"]
         if punta:
-            c *= f["multiplicador_hora_punta_tramo"]
-        return c
+            tiempo = tiempo * extras["multiplicador_hora_punta_tramo"]
+        return tiempo
 
-    # transbordo
-    c = datos["tiempo_base_s"] + f["penalizacion_transbordo_s"]
-    if datos.get("escaleras_largas"):
-        c += f["penalizacion_escaleras_largas_s"]
+    # si no es tramo, es un transbordo
+    tiempo = info["tiempo_base_s"] + extras["penalizacion_transbordo_s"]
+    if info.get("escaleras_largas"):
+        tiempo = tiempo +  extras["penalizacion_escaleras_largas_s"]
     if punta:
-        c *= f["multiplicador_hora_punta_transbordo"]
-    if opciones.get("accesible") and not datos.get("tiene_ascensor"):
-        c += f["penalizacion_sin_ascensor_s"]
+        tiempo =  tiempo * extras["multiplicador_hora_punta_transbordo"]
+    if opciones.get("accesible") and not info.get("tiene_ascensor"):
+        tiempo = tiempo + extras["penalizacion_sin_ascensor_s"]
     if opciones.get("menosEscalas"):
-        c += PENALIZACION_MENOS_ESCALAS_S
-    return c
+        tiempo =  tiempo +  CASTIGO_TRANSBORDO
+    return tiempo
 
 
-def reconstruir(padre, nodo):
-    camino = [nodo]
-    while padre[nodo] is not None:
-        nodo = padre[nodo]
-        camino.append(nodo)
-    return camino[::-1]
+def sacar_camino(de_donde_viene, estacion):
+    # vamos hacia atrás desde la meta hasta el inicio y luego le damos la vuelta
+    camino  =  [estacion]
+    while de_donde_viene[estacion] is not None:
+        estacion = de_donde_viene[estacion]
+        camino.append(estacion)
+    camino.reverse()
+    return camino
 
 
 def astar(grafo, inicio, meta, heuristica, opciones=None):
-    """inicio y meta son NOMBRES de estación ("Cuauhtémoc").
+    """inicio y meta son nombres de estación, por ejemplo "Cuauhtémoc".
 
-    Una estación de transbordo tiene varios nodos: se puede empezar en
-    cualquiera (g = 0) y se llega a la meta al alcanzar cualquiera.
+    Si la estación es de transbordo tiene un nodo por cada línea, así que se
+    puede empezar en cualquiera y se llega cuando se alcanza cualquiera.
     """
-    opciones = opciones or {}
-    nodos_inicio = grafo.nodos_de(inicio)
-    metas = set(grafo.nodos_de(meta))
-    if not nodos_inicio or not metas:
+    if opciones is None:
+        opciones= {}
+    salidas = grafo.nodos_de(inicio)
+    llegadas= set(grafo.nodos_de(meta))
+    if not salidas or not llegadas:
         return None
 
-    h = heuristica(grafo, metas)
-    desempate = count()          # evita comparar nodos cuando f empata
+    h = heuristica(grafo, llegadas)
+    contador = count()  # para que no compare estaciones si dos f son iguales
 
-    g = {}
-    padre = {}
-    abierta = []                 # montículo de (f, desempate, nodo)
-    for n in nodos_inicio:
-        g[n] = 0.0
-        padre[n] = None
-        heapq.heappush(abierta, (h(n), next(desempate), n))
+    g = {}               # lo que llevamos gastado hasta cada estación
+    de_donde_viene= {}
+    pendientes = []      # lista abierta: (f, contador, estacion)
+    for estacion in salidas:
+        g[estacion] = 0.0
+        de_donde_viene[estacion] = None
+        heapq.heappush(pendientes, (h(estacion), next(contador), estacion))
 
-    cerrada = set()
-    expandidos = 0
+    visitadas =set()    # lista cerrada
+    vistas = 0
 
-    while abierta:
-        f_n, _, n = heapq.heappop(abierta)
-        if n in cerrada:         # entrada antigua: ya se expandió con un g mejor
+    while pendientes:
+        f, _, actual = heapq.heappop(pendientes)
+        if actual in visitadas:
+            # ya la habíamos sacado antes con un coste mejor
             continue
 
-        if n in metas:           # se comprueba al SACAR, no al generar
-            camino = reconstruir(padre, n)
-            return resultado(grafo, camino, g[n], expandidos)
+        # se mira si es la meta al sacarla, no al meterla
+        if actual in llegadas:
+            camino =sacar_camino(de_donde_viene , actual)
+            return montar_respuesta(grafo, camino,  g[actual] ,vistas)
 
-        cerrada.add(n)
-        expandidos += 1
+        visitadas.add(actual)
+        vistas += 1
 
-        for m, tipo, datos in grafo.vecinos(n):
-            if m in cerrada:
+        for vecina, tipo, info in grafo.vecinos(actual):
+            if vecina in visitadas:
                 continue
-            g_nuevo = g[n] + coste(grafo, tipo, datos, opciones)
-            if m not in g or g_nuevo < g[m]:
-                g[m] = g_nuevo
-                padre[m] = n
-                heapq.heappush(abierta, (g_nuevo + h(m), next(desempate), m))
+            nuevo_g = g[actual] + cuanto_cuesta(grafo, tipo, info, opciones)
+            if vecina not in g or nuevo_g < g[vecina]:
+                g[vecina] =  nuevo_g
+                de_donde_viene[vecina]= actual
+                heapq.heappush(pendientes, (nuevo_g + h(vecina),next(contador) ,  vecina))
 
     return None
 
 
-def resultado(grafo, camino, tiempo_s, expandidos):
-    pasos, transbordos = [], []
-    for a, b in zip(camino, camino[1:]):
-        if grafo.nodos[a]["nombre"] == grafo.nodos[b]["nombre"]:
-            transbordos.append({"estacion": grafo.nodos[a]["nombre"],
-                                "de": grafo.nodos[a]["linea"], "a": grafo.nodos[b]["linea"]})
-    for n in camino:
-        e = grafo.nodos[n]
-        pasos.append({"id": n, "nombre": e["nombre"], "linea": e["linea"]})
+def montar_respuesta(grafo, camino, tiempo_total, vistas):
+    pasos = []
+    transbordos = []
+    for i in range(len(camino) - 1):
+        a= grafo.nodos[camino[i]]
+        b= grafo.nodos[camino[i + 1]]
+        if a["nombre"] == b["nombre"]:
+            transbordos.append({"estacion": a["nombre"], "de": a["linea"], "a": b["linea"]})
+    for estacion in camino:
+        datos = grafo.nodos[estacion]
+        pasos.append({"id": estacion, "nombre": datos["nombre"], "linea": datos["linea"]})
     return {
         "camino": camino,
         "pasos": pasos,
-        "tiempo_s": round(tiempo_s),
+        "tiempo_s": round(tiempo_total),
         "transbordos": transbordos,
-        "nodos_expandidos": expandidos,
+        "nodos_expandidos": vistas,
     }
+    

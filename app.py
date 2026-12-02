@@ -23,7 +23,7 @@ with open(RUTA_JSON, encoding="utf-8") as f:
 def datos():
     return jsonify(DATOS)
 
-G = Grafo("data/estaciones.json")
+G = Grafo(RUTA_JSON)
 
 @app.route("/")
 
